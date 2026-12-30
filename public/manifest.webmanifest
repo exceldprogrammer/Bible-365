@@ -1,0 +1,2 @@
+{ "name": "Bible 365", "short_name": "Bible 365", "description": "Finish the Bible in 2027, a few chapters a day.", "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#a5122a", "theme_color": "#a5122a",
+  "icons": [ { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

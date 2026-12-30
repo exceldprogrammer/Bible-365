@@ -1,0 +1,42 @@
+# Bible 365
+
+A web app that helps people finish the Bible in 2027. It gives each person a mix of Old Testament, New Testament and a Psalm or Proverb from Monday to Saturday, sends as many reminders a day as they ask for, and keeps a streak with one free day a month.
+
+## Run it
+
+Needs Node 22.18 or later, Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development).
+
+```sh
+npm install
+supabase start          # prints the local URL and key
+# put them in .env.local as VITE_SUPABASE_URL and VITE_SUPABASE_KEY
+npm run dev
+npm test
+```
+
+## Put it live
+
+1. **Database.** Apply `supabase/migrations`. In Supabase, under Authentication, turn "Confirm email" off. The built-in email service only sends to the project's own team, so new readers would never get the confirmation.
+2. **Reminders.** Deploy `supabase/functions/send-reminders` with JWT verification off (it checks its own secret). Then tell the database where it is:
+
+   ```sql
+   insert into private.config values
+     ('function_url', 'https://YOUR-PROJECT.supabase.co/functions/v1/send-reminders'),
+     ('subject', 'https://YOUR-APP-ADDRESS');
+   ```
+
+   Call the function's address once. It answers `no`, and creates the keys that browsers need for notifications.
+3. **App.** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, which is safe to show) and host the `dist` folder that `npm run build` makes. Vercel does this without extra settings.
+
+## Things to know
+
+- **Do not change how `src/lib/plan.ts` divides the readings once people have started.** Ticks are saved by date and position, so a different division would move them to other chapters.
+- The database sends reminders every minute from each person's own time zone, and stays quiet once they finish the day.
+- iPhones only allow notifications after the app is added to the Home Screen. The app explains this.
+- A free Supabase project can pause after about a week with very little use.
+- `scripts/build_bible.py` makes the files in `public/bible` and `src/data/structure.json`.
+
+## Bible text
+
+- King James Version, from [aruljohn/Bible-kjv](https://github.com/aruljohn/Bible-kjv).
+- World English Bible, from [TehShrike/world-english-bible](https://github.com/TehShrike/world-english-bible). The World English Bible is in the public domain.
