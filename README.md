@@ -26,7 +26,7 @@ npm test
    ```
 
    Call the function's address once. It answers `no`, and creates the keys that browsers need for notifications.
-3. **App.** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, which is safe to show) and host the `dist` folder that `npm run build` makes. Vercel does this without extra settings.
+3. **App.** `src/config.ts` already holds the live project address and its publishable key, which is safe to show. Import the repository in Vercel, which needs no extra settings, or host the `dist` folder that `npm run build` makes.
 
 ## Things to know
 
