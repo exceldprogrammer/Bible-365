@@ -28,6 +28,8 @@ npm test
    Call the function's address once. It answers `no`, and creates the keys that browsers need for notifications.
 3. **App.** `src/config.ts` already holds the live project address and its publishable key, which is safe to show. Import the repository in Vercel, which needs no extra settings, or host the `dist` folder that `npm run build` makes.
 
+4. **Forgotten passwords (off for now).** In Supabase, under Authentication, set up SMTP so it can email everybody, and set the Site URL to the app's address. Then set `VITE_RESET_BY_EMAIL` to `true` where the app is built. That shows "Forgot your password?" on the sign-in page.
+
 ## Things to know
 
 - **Do not change how `src/lib/plan.ts` divides the readings once people have started.** Ticks are saved by date and position, so a different division would move them to other chapters.

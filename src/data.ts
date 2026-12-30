@@ -4,6 +4,9 @@ import type { Day } from './lib/dates.ts';
 import { makePlan, minutes, summary, type PlanDay, type Structure } from './lib/plan.ts';
 import { key, type CatchUp, type Ticks } from './lib/progress.ts';
 
+// Read before the client starts, because it clears the address once it has signed the person in.
+const hash = typeof location === 'undefined' ? '' : location.hash;
+export const fromResetLink = hash.includes('type=recovery'), badResetLink = hash.includes('error_code=');
 export const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export interface Profile {

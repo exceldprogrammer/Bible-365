@@ -3,13 +3,14 @@ import { addReminders, deleteAccount, removeReminder, saveProfile, db, forget, t
 import { pushState, turnOff, turnOn, type PushState } from './push.ts';
 import { minutes, summary } from './lib/plan.ts';
 import { diffDays, type Day } from './lib/dates.ts';
+import { NewPassword } from './onboarding.tsx';
 import { Problem, Segments, TimeField, useAction } from './parts.tsx';
 
 const SPARE = ['09:00', '15:00', '20:00', '22:00', '07:30', '13:30', '17:00', '10:30', '19:00', '08:15'];
 
 export function Reminders({ data, change, today, onboarding, finish }: { data: Data; change: (d: Partial<Data>) => void; today: Day; onboarding?: boolean; finish?: () => void }) {
   const [push, setPush] = useState<PushState | null>(null);
-  const { busy, error, run } = useAction();
+  const { busy, error, run } = useAction(), [password, setPassword] = useState<'' | 'edit' | 'saved'>('');
   useEffect(() => { pushState().then(setPush); }, []);
   const times = data.reminders, next = data.plan.find((d) => d.date >= today) ?? data.plan[0];
   const set = (reminders: string[]) => change({ reminders: [...new Set(reminders)].sort() });
@@ -52,7 +53,9 @@ export function Reminders({ data, change, today, onboarding, finish }: { data: D
             <Segments name="Where you read" value={data.profile.reads_in} pick={(v) => profile({ reads_in: v })} options={[['app', 'In the app'], ['own', 'My own Bible']]} />
             <h2>Your account</h2>
             <p class="soft">Signed in as {data.email}</p>
-            <div class="stack"><button class="btn plain" disabled={busy} onClick={signOut}>Sign out</button><button class="btn quiet" disabled={busy} onClick={remove}>Delete my account</button></div>
+            {password === 'edit' && <NewPassword email={data.email} done={() => setPassword('saved')} />}
+            {password === 'saved' && <p class="good" role="status">Your new password is saved.</p>}
+            <div class="stack">{password !== 'edit' && <button class="btn plain" onClick={() => setPassword('edit')}>Change password</button>}<button class="btn plain" disabled={busy} onClick={signOut}>Sign out</button><button class="btn quiet" disabled={busy} onClick={remove}>Delete my account</button></div>
           </>
         )}
       </section>

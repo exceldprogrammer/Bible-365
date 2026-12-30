@@ -17,7 +17,9 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; borde
 .welcome > strong { font-size: 18px; } .welcome .open-bible { margin: 56px 0 30px; flex: none; }
 .welcome h1 { font: 600 42px/1.08 var(--serif); margin: 0 0 14px; } .welcome form { margin-top: 12px; } .welcome form ~ *, .welcome > strong + h1 { margin-top: 40px; }
 .welcome > p { font-size: 18px; } .bottom { margin-top: auto !important; } .welcome .bottom { padding-top: 28px; }
-.welcome label { font-weight: 600; display: grid; gap: 6px; } .welcome input { height: 54px; border: 0; border-radius: 14px; padding: 0 16px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 500; width: 100%; } .hint { font-size: 14px; }
+.welcome label { font-weight: 600; display: grid; gap: 6px; } .welcome input { height: 54px; border: 0; border-radius: 14px; padding: 0 16px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 500; width: 100%; } .hint { font-size: 14px; } .welcome .link { color: var(--yellow); }
+.password { position: relative; } .password label { font-weight: 600; display: grid; gap: 6px; } .password input { padding-right: 76px !important; } .password .link, .welcome .password .link { position: absolute; right: 4px; bottom: 5px; padding: 0 12px; color: var(--red); }
+.reminders .password input { height: 54px; width: 100%; border: 0; box-shadow: inset 0 0 0 1.5px #d9bcc1; border-radius: 14px; padding: 0 16px; font-size: 17px; background: #fff; } .reminders form { margin-bottom: 12px; }
 
 .page { min-height: 100%; padding: 36px max(24px, calc(50vw - 220px)) 28px; display: flex; flex-direction: column; }
 .page h1 { font: 600 32px/1.12 var(--serif); margin-bottom: 24px; }
