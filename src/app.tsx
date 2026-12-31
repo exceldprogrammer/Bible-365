@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '@supabase/supabase-js';
 import { cached, db, flush, fromResetLink, forget, load, queueTicks, remember, saveProfile, type Data, type Profile } from './data.ts';
 import { localToday, diffDays, type Day } from './lib/dates.ts';
-import { label } from './lib/plan.ts';
+import { chapterName, label } from './lib/plan.ts';
+import { beside, type Place } from './lib/books.ts';
+import { Browse, lastPlace, rememberPlace } from './browse.tsx';
 import { catchUpItems, key, type Item } from './lib/progress.ts';
 import { NewPassword, Setup, Welcome } from './onboarding.tsx';
 import { Reminders } from './reminders.tsx';
@@ -11,8 +13,8 @@ import { Year } from './year.tsx';
 import { Reader } from './reader.tsx';
 import { pushState, turnOn } from './push.ts';
 
-type Tab = 'today' | 'year' | 'reminders';
-const TABS: [Tab, string][] = [['today', 'Today'], ['year', 'Year'], ['reminders', 'Reminders']];
+type Tab = 'today' | 'bible' | 'year' | 'settings';
+const TABS: [Tab, string][] = [['today', 'Today'], ['bible', 'Bible'], ['year', 'Year'], ['settings', 'Settings']];
 
 function useToday() {
   const [day, setDay] = useState(localToday);
@@ -72,7 +74,7 @@ export function App() {
 
 function Main({ data, change, today }: { data: Data; change: (p: Partial<Data>) => void; today: Day }) {
   const wide = useWide(), [tab, setTab] = useState<Tab>('today'), [at, setAt] = useState<{ date: Day; i: number } | null>(null);
-  const [unsaved, setUnsaved] = useState(false);
+  const [unsaved, setUnsaved] = useState(false), [place, setPlace] = useState<Place | null>(null);
   const { plan, ticks, profile } = data;
   const items = [...todayItems(data, today), ...catchUpItems(plan, ticks, today, profile.catch_up)];
   const find = (a: typeof at) => a && items.find((x) => x.date === a.date && x.i === a.i);
@@ -82,9 +84,11 @@ function Main({ data, change, today }: { data: Data; change: (p: Partial<Data>) 
 
   // The phone's back button closes a chapter instead of leaving the app.
   const inHistory = useRef(false);
-  useEffect(() => { const f = () => { inHistory.current = false; setAt(null); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
-  const open = (x: Item) => { if (!wide && !inHistory.current) { history.pushState({ reading: true }, ''); inHistory.current = true; } setAt({ date: x.date, i: x.i }); };
-  const close = () => { if (inHistory.current) history.back(); else setAt(null); };
+  useEffect(() => { const f = () => { inHistory.current = false; setAt(null); setPlace(null); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
+  const enter = () => { if (!wide && !inHistory.current) { history.pushState({ reading: true }, ''); inHistory.current = true; } };
+  const open = (x: Item) => { enter(); setAt({ date: x.date, i: x.i }); };
+  const close = () => { if (inHistory.current) history.back(); else { setAt(null); setPlace(null); } };
+  const visit = (p: Place) => { enter(); setTab('bible'); setPlace({ b: p.b, c: p.c }); rememberPlace(p); };
 
   const mark = (c: Record<string, Day | null>) => {
     const next = { ...ticks };
@@ -104,15 +108,19 @@ function Main({ data, change, today }: { data: Data; change: (p: Partial<Data>) 
     if (after) setAt({ date: after.date, i: after.i }); else if (!wide) close();
   };
   const finishLabel = after ? `Done, next is ${label(after.r)}` : current?.done && wide ? 'All done for today' : planned ? `Finish day ${diffDays(plan[0].date, today) + 1}` : 'Finish catching up';
-  const reader = reading && current && <Reader item={current} position={`${index + 1} of ${items.length}`} version={profile.version} swap={() => saving({ version: profile.version === 'KJV' ? 'WEB' : 'KJV' })} close={close} finish={finish} finishLabel={finishLabel} />;
+  const swap = () => saving({ version: profile.version === 'KJV' ? 'WEB' : 'KJV' });
+  const spot = tab === 'bible' ? place ?? (wide ? lastPlace() ?? { b: 'Genesis', c: 1 } : null) : null, later = spot && beside(spot, 1), earlier = spot && beside(spot, -1);
+  const reader = spot ? <Reader r={{ ...spot, end: true, w: 0 }} position="" version={profile.version} swap={swap} close={close} previous={earlier ? () => visit(earlier) : undefined} finish={() => (later ? visit(later) : close())} finishLabel={later ? `Next: ${chapterName(later)}` : 'Close'} />
+    : tab !== 'bible' && reading && current && <Reader r={current.r} position={`${index + 1} of ${items.length}`} version={profile.version} swap={swap} close={close} finish={finish} finishLabel={finishLabel} />;
   if (reader && !wide) return <div class="phone">{reader}</div>;
   return (
     <div class={wide ? 'wide' : 'phone'}>
       <div class="side">
         <div class="scroll" key={tab}>
-          {tab === 'today' && <Today data={data} today={today} items={items} current={wide ? current : undefined} open={open} mark={mark} catchUp={(m) => saving({ catch_up: m, catch_up_on: today })} readsIn={(v) => saving({ reads_in: v })} />}
+          {tab === 'today' && <Today data={data} today={today} items={items} current={wide ? current : undefined} open={open} mark={mark} catchUp={(m) => saving({ catch_up: m, catch_up_on: today })} readsIn={(v) => saving({ reads_in: v })} browse={visit} />}
+          {tab === 'bible' && <Browse current={wide ? spot : null} open={visit} />}
           {tab === 'year' && <Year data={data} today={today} />}
-          {tab === 'reminders' && <Reminders data={data} change={change} today={today} />}
+          {tab === 'settings' && <Reminders data={data} change={change} today={today} />}
         </div>
         {unsaved && <p class="offline" role="status">Saved on this device. We’ll sync it when you’re back online.</p>}
         <nav aria-label="Main">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}</button>)}</nav>

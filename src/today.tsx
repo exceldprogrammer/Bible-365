@@ -1,17 +1,18 @@
 import { useState } from 'preact/hooks';
 import type { Data } from './data.ts';
 import { diffDays, fullDate, isSunday, longDate, monthName, weekday, type Day } from './lib/dates.ts';
-import { TOTAL_CHAPTERS, minutes, summary, label } from './lib/plan.ts';
+import type { Place } from './lib/books.ts';
+import { TOTAL_CHAPTERS, chapterName, minutes, summary, label } from './lib/plan.ts';
 import { behind, chaptersRead, complete, itemsOf, key, streaks, yesterday, type CatchUp, type Item, type Ticks } from './lib/progress.ts';
 import { OpenBible, Ribbon, Rows, Segments } from './parts.tsx';
 
 export interface TodayProps {
   data: Data; today: Day; items: Item[]; current?: Item;
-  open: (x: Item) => void; mark: (c: Record<string, Day | null>) => void; catchUp: (m: CatchUp) => void; readsIn: (v: 'app' | 'own') => void;
+  open: (x: Item) => void; mark: (c: Record<string, Day | null>) => void; catchUp: (m: CatchUp) => void; readsIn: (v: 'app' | 'own') => void; browse: (p: Place) => void;
 }
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-export function Today({ data, today, items, current, open, mark, catchUp, readsIn }: TodayProps) {
+export function Today({ data, today, items, current, open, mark, catchUp, readsIn, browse }: TodayProps) {
   const [marked, setMarked] = useState<{ date: Day; keys: string[] } | null>(null);
   const { plan, ticks, profile } = data, now = plan.find((d) => d.date === today), last = plan[plan.length - 1];
   const n = chaptersRead(plan, ticks), s = streaks(plan, ticks, today), left = items.filter((x) => !x.done), late = behind(plan, ticks, today);
@@ -72,7 +73,7 @@ export function Today({ data, today, items, current, open, mark, catchUp, readsI
       <section class="pad">
         {marked && ticks[marked.keys[0]] === marked.date && <section class="missed" role="status"><h2>{weekday(marked.date)} is marked as read</h2><p>Your streak is now {plural(s.now, 'day')}{s.freeUsed ? '.' : ', and you still have your free day for this month.'}</p><button class="link" onClick={() => { mark(Object.fromEntries(marked.keys.map((k) => [k, null]))); setMarked(null); }}>Undo</button></section>}
         {card}
-        {before && <div class="missed"><h2>{summary(plan[0].readings)}</h2><p>That’s day 1, about {minutes(plan[0].readings)} minutes. Your reminders start that day.</p></div>}
+        {before && <div class="missed"><h2>{summary(plan[0].readings)}</h2><p>That’s day 1, about {minutes(plan[0].readings)} minutes. Your reminders start that day.</p>{!own && <button class="btn red" onClick={() => browse(plan[0].readings[0])}>Open {chapterName(plan[0].readings[0])} now</button>}</div>}
         <Rows items={items} current={current} tick={tick} open={(x) => (own ? tick(x) : open(x))} />
         {!!items.length && !left.length && !finished && <section class="finished" role="status"><h2>{now ? `Day ${dayNo} is done` : 'All caught up'}</h2><p>{doneToday && (s.now === 1 ? 'Your streak has started. ' : `That’s ${s.now} days in a row. `)}No more reminders today.</p>{next && <p>Next, on {weekday(next.date)}: {summary(next.readings)}</p>}</section>}
         {!!left.length && (own

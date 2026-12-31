@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { book } from './data.ts';
-import type { Item } from './lib/progress.ts';
-import { label } from './lib/plan.ts';
-import { Back, Problem } from './parts.tsx';
+import { label, type Reading } from './lib/plan.ts';
+import { Back, Problem, Shade } from './parts.tsx';
 
 const SIZE = 'b365:size';
-export function Reader({ item, position, version, swap, close, finish, finishLabel }: { item: Item; position: string; version: 'KJV' | 'WEB'; swap: () => void; close: () => void; finish: () => void; finishLabel: string }) {
+export function Reader({ r, position, version, swap, close, finish, finishLabel, previous }: { r: Reading; position: string; version: 'KJV' | 'WEB'; swap: () => void; close: () => void; finish: () => void; finishLabel: string; previous?: () => void }) {
   const [verses, setVerses] = useState<[number, string][] | null>(null), [failed, setFailed] = useState(false), [tries, setTries] = useState(0);
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE)) || 19);
-  const { r } = item, [a, z] = r.v ?? [1, Infinity];
+  const [a, z] = r.v ?? [1, Infinity];
   useEffect(() => {
     let live = true;
     setVerses(null); setFailed(false);
@@ -19,8 +18,9 @@ export function Reader({ item, position, version, swap, close, finish, finishLab
   return (
     <article class="reader">
       <header>
-        <button class="icon back" aria-label="Back to today" onClick={close}><Back /></button>
+        <button class="icon back" aria-label="Close this chapter" onClick={close}><Back /></button>
         <span>{position}</span>
+        <Shade />
         <button class="icon size" aria-label="Change text size" onClick={bigger}>Aa</button>
         <button class="version" aria-label={`${version === 'KJV' ? 'King James' : 'World English Bible'}. Change version`} onClick={swap}>{version}</button>
       </header>
@@ -30,7 +30,7 @@ export function Reader({ item, position, version, swap, close, finish, finishLab
         {!verses && !failed && <p class="soft">Opening {label(r)}</p>}
         {failed && <><Problem>We couldn’t open this chapter. Check your connection.</Problem><button class="btn plain" onClick={() => setTries(tries + 1)}>Try again</button></>}
       </div>
-      <footer><button class="btn red" onClick={finish}>{finishLabel}</button></footer>
+      <footer>{previous && <button class="btn plain previous" aria-label="Previous chapter" onClick={previous}><Back /></button>}<button class="btn red" onClick={finish}>{finishLabel}</button></footer>
     </article>
   );
 }

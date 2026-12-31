@@ -28,7 +28,7 @@ npm test
    Call the function's address once. It answers `no`, and creates the keys that browsers need for notifications.
 3. **App.** `src/config.ts` already holds the live project address and its publishable key, which is safe to show. Import the repository in Vercel, which needs no extra settings, or host the `dist` folder that `npm run build` makes.
 
-4. **Forgotten passwords (off for now).** In Supabase, under Authentication, set up SMTP so it can email everybody, and set the Site URL to the app's address. Then set `VITE_RESET_BY_EMAIL` to `true` where the app is built. That shows "Forgot your password?" on the sign-in page.
+4. **Google sign-in.** In Google Auth Platform, publish the app and create a Web client whose redirect address is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`. Put its ID and secret in Supabase under Authentication, and set the Site URL there to the app's address. The app shows whichever ways of signing in are switched on in Supabase.
 
 ## Things to know
 

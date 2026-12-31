@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { addReminders, deleteAccount, removeReminder, saveProfile, db, forget, type Data, type Profile } from './data.ts';
 import { pushState, turnOff, turnOn, type PushState } from './push.ts';
+import { setTheme, theme } from './theme.ts';
 import { minutes, summary } from './lib/plan.ts';
 import { diffDays, type Day } from './lib/dates.ts';
 import { NewPassword } from './onboarding.tsx';
@@ -10,7 +11,7 @@ const SPARE = ['09:00', '15:00', '20:00', '22:00', '07:30', '13:30', '17:00', '1
 
 export function Reminders({ data, change, today, onboarding, finish }: { data: Data; change: (d: Partial<Data>) => void; today: Day; onboarding?: boolean; finish?: () => void }) {
   const [push, setPush] = useState<PushState | null>(null);
-  const { busy, error, run } = useAction(), [password, setPassword] = useState<'' | 'edit' | 'saved'>('');
+  const { busy, error, run } = useAction(), [password, setPassword] = useState<'' | 'edit' | 'saved'>(''), [shade, setShade] = useState(theme);
   useEffect(() => { pushState().then(setPush); }, []);
   const times = data.reminders, next = data.plan.find((d) => d.date >= today) ?? data.plan[0];
   const set = (reminders: string[]) => change({ reminders: [...new Set(reminders)].sort() });
@@ -30,8 +31,8 @@ export function Reminders({ data, change, today, onboarding, finish }: { data: D
   return (
     <main class="reminders">
       <header class="hero">
-        <h1>{onboarding ? 'When should we remind you?' : 'Reminders'}</h1>
-        <p>Add as many as you like. Once you finish the day’s reading, the rest stay quiet.</p>
+        <h1>{onboarding ? 'When should we remind you?' : 'Settings'}</h1>
+        <p>Add as many {onboarding ? '' : 'reminders '}as you like. Once you finish the day’s reading, the rest stay quiet.</p>
         {next && <div class="notice"><span aria-hidden="true">365</span><p><b>Day {diffDays(data.plan[0].date, next.date) + 1} is ready</b>{summary(next.readings)}. About {minutes(next.readings)} minutes.</p></div>}
       </header>
       <section class="pad">
@@ -51,6 +52,8 @@ export function Reminders({ data, change, today, onboarding, finish }: { data: D
           <>
             <h2>Reading</h2>
             <Segments name="Where you read" value={data.profile.reads_in} pick={(v) => profile({ reads_in: v })} options={[['app', 'In the app'], ['own', 'My own Bible']]} />
+            <h2>Light or dark</h2>
+            <Segments name="Light or dark" value={shade} pick={(v) => { setTheme(v); setShade(v); }} options={[['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]} />
             <h2>Your account</h2>
             <p class="soft">Signed in as {data.email}</p>
             {password === 'edit' && <NewPassword email={data.email} done={() => setPassword('saved')} />}

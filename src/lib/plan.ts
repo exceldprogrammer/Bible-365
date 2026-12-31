@@ -12,8 +12,9 @@ const WORDS_PER_MINUTE = 200;
 const ONE_CHAPTER = new Set(['Obadiah', 'Philemon', '2 John', '3 John', 'Jude']);
 
 export const minutes = (rs: Reading[]) => Math.max(1, Math.round(sum(rs.map((r) => r.w)) / WORDS_PER_MINUTE));
+export const chapterName = (r: { b: string; c: number }) => (ONE_CHAPTER.has(r.b) ? r.b : `${r.b} ${r.c}`);
 export function label(r: Reading) {
-  if (!r.v) return ONE_CHAPTER.has(r.b) ? r.b : `${r.b} ${r.c}`;
+  if (!r.v) return chapterName(r);
   return `${r.b} ${r.c}:${r.v[0] === r.v[1] ? r.v[0] : `${r.v[0]}–${r.v[1]}`}`;
 }
 /** "Genesis 1–3, Matthew 1 and Psalm 1" */
