@@ -6,13 +6,9 @@ import { key, type CatchUp, type Ticks } from './lib/progress.ts';
 
 // Read before the client starts, because it clears the address once it has signed the person in.
 const hash = typeof location === 'undefined' ? '' : location.hash + location.search;
-export const fromResetLink = hash.includes('type=recovery'), badResetLink = hash.includes('otp_expired'), signInFailed = !badResetLink && /[#?&]error=/.test(hash);
-if (badResetLink || signInFailed) history.replaceState(null, '', location.pathname);
+export const signInFailed = !/[#?&]error=/.test(hash) ? '' : hash.includes('error=access_denied') ? 'stopped' : 'broken';
+if (signInFailed) history.replaceState(null, '', location.pathname);
 export const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-/** Which ways of signing in are switched on in Supabase. */
-export const ways = (): Promise<{ google: boolean; email: boolean }> =>
-  fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } }).then((r) => r.json()).then((s) => ({ google: !!s.external.google, email: !!s.external.email }));
 
 export interface Profile {
   start_date: Day | null; end_date: Day | null; tz: string; reads_in: 'app' | 'own'; version: 'KJV' | 'WEB';

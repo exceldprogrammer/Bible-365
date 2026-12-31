@@ -16,7 +16,7 @@ npm test
 
 ## Put it live
 
-1. **Database.** Apply `supabase/migrations`. In Supabase, under Authentication, turn "Confirm email" off. The built-in email service only sends to the project's own team, so new readers would never get the confirmation.
+1. **Database.** Apply `supabase/migrations`. In Supabase, under Authentication, turn the Email provider off, so Google is the only way in.
 2. **Reminders.** Deploy `supabase/functions/send-reminders` with JWT verification off (it checks its own secret). Then tell the database where it is:
 
    ```sql
@@ -28,7 +28,7 @@ npm test
    Call the function's address once. It answers `no`, and creates the keys that browsers need for notifications.
 3. **App.** `src/config.ts` already holds the live project address and its publishable key, which is safe to show. Import the repository in Vercel, which needs no extra settings, or host the `dist` folder that `npm run build` makes.
 
-4. **Google sign-in.** In Google Auth Platform, publish the app and create a Web client whose redirect address is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`. Put its ID and secret in Supabase under Authentication, and set the Site URL there to the app's address. The app shows whichever ways of signing in are switched on in Supabase.
+4. **Google sign-in.** In Google Auth Platform, publish the app and create a Web client whose redirect address is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`. Put its ID and secret in Supabase under Authentication, and set the Site URL there to the app's address.
 
 ## Things to know
 

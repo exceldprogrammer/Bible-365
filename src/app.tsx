@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '@supabase/supabase-js';
-import { cached, db, flush, fromResetLink, forget, load, queueTicks, remember, saveProfile, type Data, type Profile } from './data.ts';
+import { cached, db, flush, forget, load, queueTicks, remember, saveProfile, type Data, type Profile } from './data.ts';
 import { localToday, diffDays, type Day } from './lib/dates.ts';
 import { chapterName, label } from './lib/plan.ts';
 import { beside, type Place } from './lib/books.ts';
 import { Browse, lastPlace, rememberPlace } from './browse.tsx';
 import { catchUpItems, key, type Item } from './lib/progress.ts';
-import { NewPassword, Setup, Welcome } from './onboarding.tsx';
+import { Setup, Welcome } from './onboarding.tsx';
 import { Reminders } from './reminders.tsx';
 import { Today, todayItems } from './today.tsx';
 import { Year } from './year.tsx';
@@ -35,7 +35,7 @@ function useWide() {
 export function App() {
   const today = useToday();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [data, setData] = useState<Data | null>(cached), [failed, setFailed] = useState(false), [onboarding, setOnboarding] = useState(false), [resetting, setResetting] = useState(fromResetLink);
+  const [data, setData] = useState<Data | null>(cached), [failed, setFailed] = useState(false), [onboarding, setOnboarding] = useState(false);
   const user = session?.user.id;
 
   useEffect(() => {
@@ -65,7 +65,6 @@ export function App() {
   if (session === undefined && !data) return <div class="splash" />;
   // Without a connection an expired session can't be renewed, so the saved copy keeps working until there is one.
   if (!session && !(data && !navigator.onLine)) return session === undefined ? <div class="splash" /> : <Welcome />;
-  if (resetting && session) return <main class="page"><h1>Choose a new password</h1><p class="soft">For {session.user.email}</p><NewPassword email={session.user.email ?? ''} done={() => setResetting(false)} /></main>;
   if (!data || (user && data.user !== user)) return <div class="splash">{failed && <p>We couldn’t reach Bible 365. <button class="link" onClick={refresh}>Try again</button></p>}</div>;
   if (!data.plan.length) return <Setup data={data} today={today} done={(d) => { remember(d); setData(d); setOnboarding(true); }} />;
   if (onboarding) return <div class="narrow"><Reminders data={data} change={change} today={today} onboarding finish={() => setOnboarding(false)} /></div>;
