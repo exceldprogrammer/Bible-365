@@ -79,14 +79,3 @@ export function TimeField({ value, save, name }: { value: string; save: (v: stri
   useEffect(() => setV(value), [value]);
   return <input type="time" aria-label={name} value={v} onInput={(e) => setV(e.currentTarget.value)} onBlur={() => (v && v !== value ? save(v) : setV(value))} />;
 }
-
-/** A password box that can show what was typed, so a slip doesn't lock someone out. */
-export function PasswordField({ label, value, set, fresh }: { label: string; value: string; set: (v: string) => void; fresh: boolean }) {
-  const [seen, setSeen] = useState(false);
-  return (
-    <div class="password">
-      <label>{label}<input type={(seen ? 'text' : 'password') as 'password'} name="password" autocomplete={fresh ? 'new-password' : 'current-password'} autocapitalize="off" spellcheck={false} required value={value} onInput={(e) => set(e.currentTarget.value)} /></label>
-      <button type="button" class="link" aria-pressed={seen} aria-label="Show password" onClick={() => setSeen(!seen)}>{seen ? 'Hide' : 'Show'}</button>
-    </div>
-  );
-}
