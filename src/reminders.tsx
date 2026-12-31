@@ -4,6 +4,7 @@ import { pushState, turnOff, turnOn, type PushState } from './push.ts';
 import { setTheme, theme } from './theme.ts';
 import { minutes, summary } from './lib/plan.ts';
 import { diffDays, type Day } from './lib/dates.ts';
+import { AddToHome } from './home.tsx';
 import { Problem, Segments, TimeField, useAction } from './parts.tsx';
 
 const SPARE = ['09:00', '15:00', '20:00', '22:00', '07:30', '13:30', '17:00', '10:30', '19:00', '08:15'];
@@ -44,11 +45,12 @@ export function Reminders({ data, change, today, onboarding, finish }: { data: D
           {push === 'on' && <p class="good">Notifications are on for this device.</p>}
           {push === 'denied' && <p class="card">Notifications are blocked for Bible 365. Allow them in your browser’s site settings, then open this page again.</p>}
           {push === 'unsupported' && <p class="card">This browser can’t show notifications. On Android or a computer, open Bible 365 in Chrome.</p>}
-          {push === 'install' && <p class="card"><b>On iPhone and iPad, add Bible 365 to your home screen first.</b> In Safari, tap Share, then Add to Home Screen. Open Bible 365 from there, sign in, and turn on notifications.</p>}
+          {push === 'install' && <AddToHome signedIn />}
           {onboarding && push !== null && <button class={push === 'ask' ? 'btn quiet' : 'btn red'} onClick={finish}>{push === 'ask' ? 'Not now' : 'Continue'}</button>}
         </div>
         {!onboarding && (
           <>
+            {push !== null && push !== 'install' && <AddToHome signedIn heading={<h2>Home Screen</h2>} />}
             <h2>Reading</h2>
             <Segments name="Where you read" value={data.profile.reads_in} pick={(v) => profile({ reads_in: v })} options={[['app', 'In the app'], ['own', 'My own Bible']]} />
             <h2>Light or dark</h2>

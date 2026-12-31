@@ -4,6 +4,7 @@ import { diffDays, fullDate, isSunday, longDate, monthName, weekday, type Day } 
 import type { Place } from './lib/books.ts';
 import { TOTAL_CHAPTERS, chapterName, minutes, summary, label } from './lib/plan.ts';
 import { behind, chaptersRead, complete, itemsOf, key, streaks, yesterday, type CatchUp, type Item, type Ticks } from './lib/progress.ts';
+import { AddToHome } from './home.tsx';
 import { OpenBible, Ribbon, Rows, Segments } from './parts.tsx';
 
 export interface TodayProps {
@@ -71,6 +72,7 @@ export function Today({ data, today, items, current, open, mark, catchUp, readsI
       </header>
       {!before && <div class="streak"><Ribbon /><b>{s.now ? `${s.now}-day streak` : 'Start a streak'}</b><span>{s.freeUsed ? `Free day used on ${longDate(s.freeUsed)}` : '1 free day left this month'}</span></div>}
       <section class="pad">
+        <AddToHome dismiss signedIn />
         {marked && ticks[marked.keys[0]] === marked.date && <section class="missed" role="status"><h2>{weekday(marked.date)} is marked as read</h2><p>Your streak is now {plural(s.now, 'day')}{s.freeUsed ? '.' : ', and you still have your free day for this month.'}</p><button class="link" onClick={() => { mark(Object.fromEntries(marked.keys.map((k) => [k, null]))); setMarked(null); }}>Undo</button></section>}
         {card}
         {before && <div class="missed"><h2>{summary(plan[0].readings)}</h2><p>That’s day 1, about {minutes(plan[0].readings)} minutes. Your reminders start that day.</p>{!own && <button class="btn red" onClick={() => browse(plan[0].readings[0])}>Open {chapterName(plan[0].readings[0])} now</button>}</div>}

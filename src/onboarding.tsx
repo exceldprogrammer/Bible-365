@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { db, signInFailed, saveProfile, startPlan, addReminders, type Data, type Profile } from './data.ts';
 import { LAUNCH, YEAR_END, TOTAL_CHAPTERS, paceMinutes, readingDays, yearFrom } from './lib/plan.ts';
 import { fullDate, longDate, type Day } from './lib/dates.ts';
+import { AddToHome } from './home.tsx';
 import { Google, OpenBible, Problem, Segments, useAction } from './parts.tsx';
 
 export function Welcome() {
@@ -14,6 +15,7 @@ export function Welcome() {
       <h1>Finish the Bible in 2027</h1>
       <p>A few chapters a day, with reminders at the times you choose. You start on 1 January and finish by 31 December.</p>
       <div class="stack bottom">
+        <AddToHome />
         <Problem>{error}</Problem>
         <button class="btn google" disabled={busy} onClick={google}><Google />Continue with Google</button>
         <p class="hint">We keep your name, photo and email from Google, your plan, what you’ve ticked off and your reminder times, only to run the app. You can delete it all in Settings.</p>

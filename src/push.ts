@@ -1,9 +1,7 @@
 import { db } from './data.ts';
+import { installed, isIos } from './home.tsx';
 
 export type PushState = 'unsupported' | 'install' | 'ask' | 'denied' | 'on';
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-
 export async function pushState(): Promise<PushState> {
   if (isIos() && !installed()) return 'install';
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
