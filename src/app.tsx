@@ -4,6 +4,7 @@ import { cached, db, flush, forget, load, queueTicks, remember, saveProfile, typ
 import { localToday, diffDays, type Day } from './lib/dates.ts';
 import { chapterName, label } from './lib/plan.ts';
 import { beside, type Place } from './lib/books.ts';
+import { Admin } from './admin.tsx';
 import { Browse, lastPlace, rememberPlace } from './browse.tsx';
 import { catchUpItems, key, type Item } from './lib/progress.ts';
 import { Setup, Welcome } from './onboarding.tsx';
@@ -13,7 +14,7 @@ import { Year } from './year.tsx';
 import { Reader } from './reader.tsx';
 import { pushState, turnOn } from './push.ts';
 
-type Tab = 'today' | 'bible' | 'year' | 'settings';
+type Tab = 'today' | 'bible' | 'year' | 'settings' | 'admin';
 const TABS: [Tab, string][] = [['today', 'Today'], ['bible', 'Bible'], ['year', 'Year'], ['settings', 'Settings']];
 
 function useToday() {
@@ -48,7 +49,12 @@ export function App() {
   const refresh = () => {
     if (!session) return;
     setFailed(false);
-    load(session).then((d) => { remember(d); setData(d); }, (e) => { console.error(e); setFailed(true); });
+    load(session).then((d) => { remember(d); setData(d); }, async (e) => {
+      console.error(e); setFailed(true);
+      // An admin may have deleted this account, and its saved copy would otherwise look as if it still worked.
+      const { error } = await db.auth.getUser();
+      if (error?.code === 'user_not_found') await db.auth.signOut({ scope: 'local' });
+    });
   };
   useEffect(() => {
     if (!user) return;
@@ -119,10 +125,11 @@ function Main({ data, change, today }: { data: Data; change: (p: Partial<Data>) 
           {tab === 'today' && <Today data={data} today={today} items={items} current={wide ? current : undefined} open={open} mark={mark} catchUp={(m) => saving({ catch_up: m, catch_up_on: today })} readsIn={(v) => saving({ reads_in: v })} browse={visit} />}
           {tab === 'bible' && <Browse current={wide ? spot : null} open={visit} />}
           {tab === 'year' && <Year data={data} today={today} />}
+          {tab === 'admin' && data.admin && <Admin user={data.user} />}
           {tab === 'settings' && <Reminders data={data} change={change} today={today} />}
         </div>
         {unsaved && <p class="offline" role="status">Saved on this device. We’ll sync it when you’re back online.</p>}
-        <nav aria-label="Main">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}</button>)}</nav>
+        <nav aria-label="Main">{(data.admin ? [...TABS, ['admin', 'Admin'] as [Tab, string]] : TABS).map(([k, l]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}</button>)}</nav>
       </div>
       {wide && (reader || <div class="blank"><p>{!items.length ? 'Your next chapter will open here.' : 'You’re reading in your own Bible. Tick each chapter off as you finish it.'}</p></div>)}
     </div>

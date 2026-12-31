@@ -14,7 +14,7 @@ export interface Profile {
   start_date: Day | null; end_date: Day | null; tz: string; reads_in: 'app' | 'own'; version: 'KJV' | 'WEB';
   catch_up: CatchUp | null; catch_up_on: Day | null;
 }
-export interface Data { user: string; email: string; profile: Profile; plan: PlanDay[]; ticks: Ticks; reminders: string[] }
+export interface Data { user: string; email: string; admin?: boolean; profile: Profile; plan: PlanDay[]; ticks: Ticks; reminders: string[] }
 
 const PROFILE = 'start_date,end_date,tz,reads_in,version,catch_up,catch_up_on';
 const CACHE = 'b365:data', OUTBOX = 'b365:outbox';
@@ -67,10 +67,12 @@ export async function load(session: Session): Promise<Data> {
   }
   for (const [k, v] of Object.entries(read<Outbox>(OUTBOX) ?? {})) { if (v) ticks[k] = v; else delete ticks[k]; }
   const reminders = (must(await db.from('reminders').select('at').order('at')) as { at: string }[]).map((r) => r.at.slice(0, 5));
+  // Only decides whether the page is shown. The database checks again on every admin request.
+  const role = await db.rpc('is_admin'), admin = role.error ? !!old && old.user === session.user.id && !!old.admin : role.data === true;
   const { start_date: a, end_date: z } = profile;
   const same = old && old.user === session.user.id && old.profile.start_date === a && old.profile.end_date === z && old.plan.length;
   const plan = a && z ? (same ? old.plan : await planFor(a, z)) : [];
-  return { user: session.user.id, email: session.user.email ?? '', profile, plan, ticks, reminders };
+  return { user: session.user.id, email: session.user.email ?? '', admin, profile, plan, ticks, reminders };
 }
 
 export async function startPlan(start: Day, end: Day) {
@@ -84,6 +86,15 @@ export const saveProfile = async (user: string, p: Partial<Profile>) => { must(a
 export const addReminders = async (at: string[]) => { must(await db.from('reminders').upsert(at.map((x) => ({ at: x })), { onConflict: 'user_id,at', ignoreDuplicates: true })); };
 export const removeReminder = async (at: string) => { must(await db.from('reminders').delete().eq('at', at)); };
 export const deleteAccount = async () => { must(await db.rpc('delete_account')); };
+
+/** One reader as admins see them. The counts are readings; "due" ones were planned for before today. */
+export interface Account {
+  id: string; email: string; name: string | null; joined: string; starts: Day | null; admin: boolean;
+  total: number; due: number; done: number; done_due: number; last_read: Day | null; reminders: number; notifications: boolean;
+}
+export const accounts = async () => must(await db.rpc('admin_accounts')) as Account[];
+export const setAdmin = async (user: string, admin: boolean) => { must(await db.rpc('admin_set', { p_user: user, p_admin: admin })); };
+export const removeAccount = async (user: string) => { must(await db.rpc('admin_remove', { p_user: user })); };
 
 const books = new Map<string, Promise<[number, string][][]>>();
 export function book(version: string, name: string) {

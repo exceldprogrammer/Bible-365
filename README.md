@@ -30,6 +30,12 @@ npm test
 
 4. **Google sign-in.** In Google Auth Platform, publish the app and create a Web client whose redirect address is `https://YOUR-PROJECT.supabase.co/auth/v1/callback`. Put its ID and secret in Supabase under Authentication, and set the Site URL there to the app's address.
 
+5. **First admin.** Once you've signed in to the app, run this in Supabase's SQL editor. Admins get an extra page where they can see everyone's progress, delete accounts and make other people admins.
+
+   ```sql
+   insert into private.admins (user_id) select id from auth.users where email = 'YOU@EXAMPLE.COM';
+   ```
+
 ## Things to know
 
 - **Do not change how `src/lib/plan.ts` divides the readings once people have started.** Ticks are saved by date and position, so a different division would move them to other chapters.
