@@ -72,6 +72,7 @@ export function Welcome() {
             {way?.google && <p class="hint">We keep your name, photo and email from Google, your plan, what you’ve ticked off and your reminder times, only to run the app. You can delete it all in Settings.</p>}
             {way?.email && !way.google && <button class="btn yellow" onClick={() => swap('up')}>Create an account</button>}
             {way?.email && <button class={way.google ? 'link' : 'btn deep'} onClick={() => swap('in')}>{way.google ? 'Sign in with a password instead' : 'I already have one'}</button>}
+            <a class="privacy" href="/privacy.html">Privacy policy</a>
           </div>
         </>
       ) : form === 'sent' ? (

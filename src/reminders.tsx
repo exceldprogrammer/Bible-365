@@ -59,6 +59,7 @@ export function Reminders({ data, change, today, onboarding, finish }: { data: D
             {password === 'edit' && <NewPassword email={data.email} done={() => setPassword('saved')} />}
             {password === 'saved' && <p class="good" role="status">Your new password is saved.</p>}
             <div class="stack">{password !== 'edit' && <button class="btn plain" onClick={() => setPassword('edit')}>Change password</button>}<button class="btn plain" disabled={busy} onClick={signOut}>Sign out</button><button class="btn quiet" disabled={busy} onClick={remove}>Delete my account</button></div>
+            <p class="soft"><a href="/privacy.html">Privacy policy</a></p>
           </>
         )}
       </section>
